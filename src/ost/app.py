@@ -250,7 +250,7 @@ def _sidebar(ctx: AppContext, stats: dict) -> str:
                 conf = llm_keys.LLMConfig(default_provider=picked, providers=conf.providers)
                 llm_keys.save(ctx.settings.llm_conf, conf)
                 llm_keys.apply_to_env(conf, overwrite=True)
-                st.toast(f"Provider → {picked}", icon="✓")
+                st.toast(f"Provider → {picked}", icon="✅")
                 st.rerun()
             st.caption("Configure keys in Settings →")
 
@@ -391,7 +391,7 @@ def _settings_page(ctx: AppContext) -> None:
         conf = llm_keys.LLMConfig(default_provider=picked, providers=conf.providers)
         llm_keys.save(ctx.settings.llm_conf, conf)
         llm_keys.apply_to_env(conf, overwrite=True)
-        st.toast(f"Default provider → {picked}", icon="✓")
+        st.toast(f"Default provider → {picked}", icon="✅")
         st.rerun()
 
     st.markdown("---")
@@ -423,7 +423,7 @@ def _settings_page(ctx: AppContext) -> None:
             conf = llm_keys.upsert_provider(conf, "claude", api_key=new_key, model=new_model)
             llm_keys.save(ctx.settings.llm_conf, conf)
             llm_keys.apply_to_env(conf, overwrite=True)
-            st.toast("Claude key saved", icon="✓")
+            st.toast("Claude key saved", icon="✅")
             st.rerun()
         if cur_key and b2.button("Clear", key="clear_claude"):
             conf = llm_keys.upsert_provider(conf, "claude", api_key="", model="")
@@ -455,7 +455,7 @@ def _settings_page(ctx: AppContext) -> None:
             conf = llm_keys.upsert_provider(conf, "gemini", api_key=new_key, model=new_model)
             llm_keys.save(ctx.settings.llm_conf, conf)
             llm_keys.apply_to_env(conf, overwrite=True)
-            st.toast("Gemini key saved", icon="✓")
+            st.toast("Gemini key saved", icon="✅")
             st.rerun()
         if cur_key and b2.button("Clear", key="clear_gemini"):
             conf = llm_keys.upsert_provider(conf, "gemini", api_key="", model="")
@@ -484,7 +484,7 @@ def _settings_page(ctx: AppContext) -> None:
             conf = llm_keys.upsert_provider(conf, "ollama", host=new_host, model=new_model)
             llm_keys.save(ctx.settings.llm_conf, conf)
             llm_keys.apply_to_env(conf, overwrite=True)
-            st.toast("Ollama settings saved", icon="✓")
+            st.toast("Ollama settings saved", icon="✅")
             st.rerun()
 
     st.markdown("---")
