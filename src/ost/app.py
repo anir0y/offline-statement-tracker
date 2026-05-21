@@ -21,6 +21,7 @@ if str(SRC) not in sys.path:
 
 import streamlit as st  # noqa: E402
 
+from ost import llm_keys  # noqa: E402
 from ost._period import fy_bounds, fy_label_for_date, month_bounds  # noqa: E402
 from ost.demo_seed import clear as clear_demo  # noqa: E402
 from ost.services import AppContext  # noqa: E402
@@ -230,6 +231,29 @@ def _sidebar(ctx: AppContext, stats: dict) -> str:
             unsafe_allow_html=True,
         )
 
+        # ── LLM provider quick-switch ──────────────────────────────────────
+        conf = llm_keys.load(ctx.settings.llm_conf)
+        ready = llm_keys.configured_providers(conf)
+        if ready:
+            st.markdown("---")
+            st.markdown('<div class="ost-stats-label">LLM Provider</div>', unsafe_allow_html=True)
+            cur = conf.default_provider if conf.default_provider in ready else ready[0]
+            picked = st.selectbox(
+                "active provider",
+                options=ready,
+                index=ready.index(cur),
+                format_func=lambda p: p.title(),
+                key="ost_active_provider",
+                label_visibility="collapsed",
+            )
+            if picked != conf.default_provider:
+                conf = llm_keys.LLMConfig(default_provider=picked, providers=conf.providers)
+                llm_keys.save(ctx.settings.llm_conf, conf)
+                llm_keys.apply_to_env(conf, overwrite=True)
+                st.toast(f"Provider → {picked}", icon="✓")
+                st.rerun()
+            st.caption("Configure keys in Settings →")
+
         with st.expander("System", expanded=False):
             deps = _check_optional_deps()
             ok = sum(deps.values())
@@ -339,18 +363,150 @@ def main() -> None:
 
 
 def _settings_page(ctx: AppContext) -> None:
-    st.markdown("### Configuration")
+    """Settings — LLM keys, model overrides, default provider."""
+    conf = llm_keys.load(ctx.settings.llm_conf)
+    snap = llm_keys.status(conf)
+
+    # ── Default provider selector ─────────────────────────────────────────
+    st.markdown("### LLM Provider")
+    st.caption("Pick your default LLM. The Chat page can override this per-session.")
+    providers = list(llm_keys.ALL_PROVIDERS)
+    labels = []
+    for p in providers:
+        dot = "🟢" if snap[p]["configured"] else "⚪"
+        src = snap[p]["source"]
+        suffix = ""
+        if src == "env":
+            suffix = " · from env"
+        elif src == "missing":
+            suffix = " · no key"
+        labels.append(f"{dot} {p.title()}{suffix}")
+    cur_idx = providers.index(conf.default_provider) if conf.default_provider in providers else 0
+    picked_label = st.segmented_control(
+        "Default provider", options=labels, default=labels[cur_idx],
+        label_visibility="collapsed", key="settings_default_provider",
+    )
+    picked = providers[labels.index(picked_label)] if picked_label else conf.default_provider
+    if picked != conf.default_provider:
+        conf = llm_keys.LLMConfig(default_provider=picked, providers=conf.providers)
+        llm_keys.save(ctx.settings.llm_conf, conf)
+        llm_keys.apply_to_env(conf, overwrite=True)
+        st.toast(f"Default provider → {picked}", icon="✓")
+        st.rerun()
+
+    st.markdown("---")
+
+    # ── Per-provider key forms ────────────────────────────────────────────
+    st.markdown("### API Keys")
+    st.caption("Stored locally in `config/llm.conf` (perms 0600, git-ignored). "
+               "Environment variables, if set, take precedence — useful for CI.")
+
+    # Claude
     with st.container(border=True):
-        st.markdown("**Config files**")
-        st.code(str(ctx.settings.pass_conf), language="text")
-        st.code(str(ctx.settings.user_conf), language="text")
-        st.code(str(ctx.settings.categories_conf), language="text")
+        s = snap["claude"]
+        st.markdown(f"**Claude (Anthropic)** &nbsp; {'🟢 configured · ' + str(s['source']) if s['configured'] else '⚪ not configured'}",
+                    unsafe_allow_html=True)
+        cur_key = conf.provider_value("claude", "api_key") or ""
+        cur_model = conf.provider_value("claude", "model") or ""
+        c1, c2 = st.columns([3, 2])
+        new_key = c1.text_input(
+            "API key", value=cur_key, type="password",
+            placeholder="sk-ant-…", key="settings_claude_key",
+            help="Find at console.anthropic.com → Settings → API Keys",
+        )
+        new_model = c2.text_input(
+            "Model (optional)", value=cur_model,
+            placeholder=llm_keys.DEFAULT_MODELS["claude"], key="settings_claude_model",
+        )
+        b1, b2, _ = st.columns([1, 1, 3])
+        if b1.button("Save", key="save_claude"):
+            conf = llm_keys.upsert_provider(conf, "claude", api_key=new_key, model=new_model)
+            llm_keys.save(ctx.settings.llm_conf, conf)
+            llm_keys.apply_to_env(conf, overwrite=True)
+            st.toast("Claude key saved", icon="✓")
+            st.rerun()
+        if cur_key and b2.button("Clear", key="clear_claude"):
+            conf = llm_keys.upsert_provider(conf, "claude", api_key="", model="")
+            llm_keys.save(ctx.settings.llm_conf, conf)
+            os.environ.pop("ANTHROPIC_API_KEY", None)
+            os.environ.pop("OST_CLAUDE_MODEL", None)
+            st.toast("Claude key cleared", icon="🧹")
+            st.rerun()
+
+    # Gemini
     with st.container(border=True):
-        st.markdown("**Database**")
-        st.code(str(ctx.db.path), language="text")
+        s = snap["gemini"]
+        st.markdown(f"**Gemini (Google)** &nbsp; {'🟢 configured · ' + str(s['source']) if s['configured'] else '⚪ not configured'}",
+                    unsafe_allow_html=True)
+        cur_key = conf.provider_value("gemini", "api_key") or ""
+        cur_model = conf.provider_value("gemini", "model") or ""
+        c1, c2 = st.columns([3, 2])
+        new_key = c1.text_input(
+            "API key", value=cur_key, type="password",
+            placeholder="AIza…", key="settings_gemini_key",
+            help="Find at aistudio.google.com → Get API key",
+        )
+        new_model = c2.text_input(
+            "Model (optional)", value=cur_model,
+            placeholder=llm_keys.DEFAULT_MODELS["gemini"], key="settings_gemini_model",
+        )
+        b1, b2, _ = st.columns([1, 1, 3])
+        if b1.button("Save", key="save_gemini"):
+            conf = llm_keys.upsert_provider(conf, "gemini", api_key=new_key, model=new_model)
+            llm_keys.save(ctx.settings.llm_conf, conf)
+            llm_keys.apply_to_env(conf, overwrite=True)
+            st.toast("Gemini key saved", icon="✓")
+            st.rerun()
+        if cur_key and b2.button("Clear", key="clear_gemini"):
+            conf = llm_keys.upsert_provider(conf, "gemini", api_key="", model="")
+            llm_keys.save(ctx.settings.llm_conf, conf)
+            os.environ.pop("GOOGLE_API_KEY", None)
+            os.environ.pop("GEMINI_API_KEY", None)
+            os.environ.pop("OST_GEMINI_MODEL", None)
+            st.toast("Gemini key cleared", icon="🧹")
+            st.rerun()
+
+    # Ollama (no key, just host + model)
     with st.container(border=True):
-        st.markdown("**LLM provider**")
-        st.code(_provider_label(), language="text")
+        st.markdown("**Ollama (local)** &nbsp; 🟢 ready")
+        cur_host = conf.provider_value("ollama", "host") or ""
+        cur_model = conf.provider_value("ollama", "model") or ""
+        c1, c2 = st.columns([3, 2])
+        new_host = c1.text_input(
+            "Host", value=cur_host,
+            placeholder=llm_keys.DEFAULT_OLLAMA_HOST, key="settings_ollama_host",
+        )
+        new_model = c2.text_input(
+            "Model", value=cur_model,
+            placeholder=llm_keys.DEFAULT_MODELS["ollama"], key="settings_ollama_model",
+        )
+        if st.button("Save", key="save_ollama"):
+            conf = llm_keys.upsert_provider(conf, "ollama", host=new_host, model=new_model)
+            llm_keys.save(ctx.settings.llm_conf, conf)
+            llm_keys.apply_to_env(conf, overwrite=True)
+            st.toast("Ollama settings saved", icon="✓")
+            st.rerun()
+
+    st.markdown("---")
+    st.markdown("### Paths")
+    with st.container(border=True):
+        st.markdown(
+            f"""
+            <div style='font-family: Geist Mono, monospace; font-size: 12px;'>
+            <div style='color: var(--text-3);'>llm config</div>
+            <div style='color: var(--text-1);'>{ctx.settings.llm_conf}</div>
+            <div style='color: var(--text-3); margin-top:10px;'>pass.conf</div>
+            <div style='color: var(--text-1);'>{ctx.settings.pass_conf}</div>
+            <div style='color: var(--text-3); margin-top:10px;'>user.conf</div>
+            <div style='color: var(--text-1);'>{ctx.settings.user_conf}</div>
+            <div style='color: var(--text-3); margin-top:10px;'>categories.yml</div>
+            <div style='color: var(--text-1);'>{ctx.settings.categories_conf}</div>
+            <div style='color: var(--text-3); margin-top:10px;'>SQLite</div>
+            <div style='color: var(--text-1);'>{ctx.db.path}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
 
 if __name__ == "__main__":

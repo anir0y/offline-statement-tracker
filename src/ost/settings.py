@@ -12,6 +12,7 @@ class Settings:
     pass_conf: Path
     user_conf: Path
     categories_conf: Path
+    llm_conf: Path
 
     @classmethod
     def load(cls) -> "Settings":
@@ -22,4 +23,5 @@ class Settings:
             pass_conf=home / "config" / "pass.conf",
             user_conf=home / "config" / "user.conf",
             categories_conf=home / "config" / "categories.yml",
+            llm_conf=home / "config" / "llm.conf",
         )

@@ -11,6 +11,7 @@ data/*.log
 data/simulation.db*
 config/pass.conf
 config/user.conf
+config/llm.conf
 .env
 .DS_Store
 *.egg-info/

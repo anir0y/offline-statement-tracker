@@ -22,6 +22,10 @@
 | --- | --- |
 | ![Feed and breakdown](docs/screenshots/03-feed-breakdown.png) | ![Finance chat](docs/screenshots/04-chat.png) |
 
+| Settings — manage LLM keys & switch providers |
+| --- |
+| ![Settings](docs/screenshots/05-settings.png) |
+
 > **First time?** Boot the app, hit **Audit Log → Load demo data** to populate the dashboard instantly with 34 fixture transactions across 7 statements (5 banks + 2 credit cards). No real data leaves your laptop.
 
 ---
@@ -102,13 +106,19 @@ Open <http://localhost:8501>. On the **Audit Log** tab, click **Load demo data**
 
 ## LLM providers
 
-| Provider | Required env vars | Optional |
+Two ways to provide credentials, either works:
+
+**A. From the UI** (easiest) — open **Settings** in the app, paste your API key into the provider's card, click **Save**. Keys persist to `config/llm.conf` (mode `0600`, git-ignored). The running process picks them up immediately — no restart needed. Switch the default provider from the **LLM Provider** dropdown in the sidebar.
+
+**B. From environment variables** (CI / 12-factor) — env vars take precedence over `config/llm.conf` if both are set.
+
+| Provider | Env var (for key) | Optional model override |
 | --- | --- | --- |
 | `claude` (default) | `ANTHROPIC_API_KEY` | `OST_CLAUDE_MODEL` |
 | `gemini` | `GOOGLE_API_KEY` or `GEMINI_API_KEY` | `OST_GEMINI_MODEL` |
-| `ollama` (local) | — | `OLLAMA_HOST` (default `http://localhost:11434`), `OST_OLLAMA_MODEL` |
+| `ollama` (local) | — | `OLLAMA_HOST`, `OST_OLLAMA_MODEL` |
 
-Pick the default with `OST_LLM_PROVIDER=gemini`, or switch per-session on the **Finance Chat** page.
+Set the default provider via `OST_LLM_PROVIDER=gemini` or the sidebar dropdown. The **Finance Chat** page also lets you override per-session.
 
 ---
 

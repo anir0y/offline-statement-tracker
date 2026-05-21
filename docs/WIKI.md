@@ -321,6 +321,32 @@ This handles the most common Indian banking narration patterns. It's intentional
 
 ## LLM provider layer
 
+### Credential storage
+
+Two layers, with env vars on top:
+
+1. **`config/llm.conf`** (YAML, git-ignored, mode `0600`) — written by the **Settings** page when the user pastes a key. Schema:
+
+   ```yaml
+   default_provider: claude
+   providers:
+     claude:
+       api_key: "sk-ant-…"
+       model: "claude-sonnet-4-6"
+     gemini:
+       api_key: "AIza…"
+       model: "gemini-2.5-pro"
+     ollama:
+       host: "http://localhost:11434"
+       model: "llama3.1:8b"
+   ```
+
+2. **Environment variables** — the providers themselves read `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY` / `GEMINI_API_KEY`, etc. `llm_keys.apply_to_env(conf, overwrite=False)` is called on boot — it reflects file values into `os.environ` with `setdefault` semantics, so an env var, if set, wins. The Settings page calls `apply_to_env(conf, overwrite=True)` after a save so the running process actually picks up the new key without a restart.
+
+`llm_keys.status(conf)` returns a per-provider snapshot used by the UI: `{configured: bool, source: 'env'|'file'|'default'|'missing', model: str}`.
+
+### Provider base + factory
+
 `llm/base.py` defines `LLMProvider`:
 
 ```python

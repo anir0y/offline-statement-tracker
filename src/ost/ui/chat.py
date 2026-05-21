@@ -81,7 +81,7 @@ def render(ctx: AppContext) -> None:
 
     labels = []
     label_map: dict[str, str] = {}
-    default_name = None
+    default_name = os.environ.get("OST_LLM_PROVIDER")
     for n in PROVIDER_NAMES:
         lbl, avail = _provider_label(n)
         if not avail:
@@ -90,13 +90,17 @@ def render(ctx: AppContext) -> None:
         label_map[lbl] = n
         if default_name is None and avail:
             default_name = n
+    # Ensure default_name is actually one we have a label for
+    if default_name not in PROVIDER_NAMES:
+        default_name = next((n for n in PROVIDER_NAMES if _provider_label(n)[1]), PROVIDER_NAMES[0])
 
+    default_label = next((l for l, n in label_map.items() if n == default_name), labels[0])
     col1, col2 = st.columns([3, 1])
     with col1:
         picked = st.segmented_control(
             "Provider",
             options=labels,
-            default=labels[0] if default_name is None else next(l for l, n in label_map.items() if n == default_name),
+            default=default_label,
             label_visibility="visible",
         )
     with col2:

@@ -11,6 +11,7 @@ def test_defaults(tmp_path, monkeypatch):
     assert s.pass_conf == tmp_path / "config" / "pass.conf"
     assert s.user_conf == tmp_path / "config" / "user.conf"
     assert s.categories_conf == tmp_path / "config" / "categories.yml"
+    assert s.llm_conf == tmp_path / "config" / "llm.conf"
 
 
 def test_uses_cwd_when_unset(monkeypatch, tmp_path):

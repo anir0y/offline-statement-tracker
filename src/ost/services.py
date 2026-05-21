@@ -7,6 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import llm_keys
 from ._logging import setup as setup_logging
 from .categorize import categorize_all, load_rules
 from .config_loader import UserConf, load_passwords, load_user_conf
@@ -35,6 +36,13 @@ class AppContext:
             raise FileNotFoundError(f"Missing {s.user_conf}. Copy config/user.conf.example and edit it.")
         db = Database(s.db_path)
         db.init_schema()
+
+        # Hydrate os.environ from config/llm.conf (env vars still win).
+        try:
+            llm_keys.apply_to_env(llm_keys.load(s.llm_conf), overwrite=False)
+        except Exception:  # noqa: BLE001 - never let a bad llm.conf block boot
+            pass
+
         return cls(
             settings=s,
             user=load_user_conf(s.user_conf),
