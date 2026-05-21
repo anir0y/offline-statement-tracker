@@ -1,0 +1,9 @@
+passwords:
+  - bank: HDFC_BANK
+    last4: "1234"
+    password: "EXACT"
+  - bank: HDFC_BANK
+    password: "BANK_ONLY"
+  - last4: "9999"
+    password: "LAST4_ONLY"
+  - default: "DEFAULT"

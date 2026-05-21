@@ -1,0 +1,19 @@
+You are a financial-statement parser. Convert the raw statement text below into a JSON array of transaction objects.
+
+Output rules:
+1. Return ONLY a JSON array. No prose, no markdown fences.
+2. Each object MUST have these keys:
+   - "date": ISO YYYY-MM-DD
+   - "description": string
+   - "amount": positive number (string or number)
+   - "direction": "debit" or "credit"
+   - "reference": string or null
+   - "balance": number or null
+3. Skip totals, summary rows, opening/closing balances, and headers.
+4. Use the statement's own date format and convert to ISO.
+5. If a row contains both a debit and a credit, emit one row per non-zero side.
+
+Raw statement text:
+---
+{STATEMENT_TEXT}
+---

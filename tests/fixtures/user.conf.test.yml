@@ -1,0 +1,13 @@
+user:
+  full_name: "Jane Doe"
+  dob: "1990-01-15"
+accounts:
+  - id: hdfc_main
+    type: bank
+    bank: HDFC_BANK
+    account_number: "50100000001234"
+    last4: "1234"
+  - id: hdfc_cc
+    type: card
+    bank: HDFC_CARD
+    card_number_last4: "5678"

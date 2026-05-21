@@ -1,0 +1,33 @@
+# Offline Statement Tracker - user profile and owned accounts.
+# Copy this file to `config/user.conf` and fill in real values.
+# Used for:
+#   - Recognizing internal self-transfers during deduplication.
+#   - Routing parsed transactions to the right account id.
+
+user:
+  full_name: "Your Full Name"
+  dob: "1990-01-01"        # YYYY-MM-DD
+  pan: "ABCDE1234F"        # optional - never sent to LLM
+  mobile: "+91XXXXXXXXXX"  # optional
+
+accounts:
+  - id: hdfc_sb_main
+    type: bank
+    bank: HDFC_BANK
+    account_number: "50100123456789"
+    last4: "6789"
+    name_on_account: "YOUR FULL NAME"
+    nickname: "HDFC Savings"
+
+  - id: icici_sb
+    type: bank
+    bank: ICICI_BANK
+    account_number: "001234567890"
+    last4: "7890"
+    name_on_account: "YOUR FULL NAME"
+
+  - id: hdfc_cc_regalia
+    type: card
+    bank: HDFC_CARD
+    card_number_last4: "5678"
+    nickname: "HDFC Regalia"

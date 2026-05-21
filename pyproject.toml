@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "offline-statement-tracker"
+version = "0.1.0"
+description = "Local-only financial statement tracker with PDF ingestion, dedup, and LLM-powered analytics."
+requires-python = ">=3.11"
+readme = "README.md"
+
+[project.scripts]
+ostt-validate = "ost.validation:_main"
+ostt-simulate = "ost.simulation:_main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+pythonpath = ["src"]

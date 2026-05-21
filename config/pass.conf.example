@@ -1,0 +1,20 @@
+# Offline Statement Tracker - PDF password rules.
+# Copy this file to `config/pass.conf` and fill in real values.
+# Match precedence:
+#   1. exact (bank + last4)
+#   2. bank-only
+#   3. last4-only
+#   4. default (absolute fallback)
+
+passwords:
+  - bank: HDFC_BANK
+    last4: "1234"
+    password: "REPLACE_WITH_REAL_PASSWORD"
+  - bank: HDFC_CARD
+    last4: "5678"
+    password: "REPLACE_WITH_REAL_PASSWORD"
+  - bank: ICICI_BANK
+    password: "REPLACE_WITH_BANK_WIDE_PASSWORD"
+  - last4: "9999"
+    password: "REPLACE_WITH_LAST4_ONLY_PASSWORD"
+  - default: "REPLACE_WITH_GLOBAL_FALLBACK"

@@ -1,0 +1,18 @@
+HDFC BANK
+Statement of Account
+A/c No: 50100000001234
+Statement Period: 01/12/2024 to 31/12/2024
+JANE DOE
+JOINT HOLDER : NONE
+
+Date    Narration                                       Chq./Ref.No.       Value Dt    Withdrawal Amt.  Deposit Amt.  Closing Balance
+05/12/24 UPI-ZOMATO ORDER-9876543210@paytm-UTRN12345678-FOOD ORDER     UPI/123456789   05/12/24    250.00                          45,750.00
+07/12/24 NEFT CR-HDFC0000001-COMPANY PVT LTD-SALARY DEC      N123456789012      07/12/24                       50,000.00     95,750.00
+10/12/24 ATM WDL-HDFC ATM MUMBAI                              ATW/0001234        10/12/24    2,000.00                       93,750.00
+15/12/24 IMPS-P2A-HDFC0000001-PAYEE NAME-UTR9988776655        IMPS/998877        15/12/24    5,000.00                       88,750.00
+20/12/24 UPI-AMAZON RETAIL-amazon@axisb-UTR1122334455         UPI/112233         20/12/24    1,499.00                       87,251.00
+22/12/24 INT.PD:01-10-2024 TO 31-12-2024                      .                  22/12/24                          325.50    87,576.50
+
+Closing Balance: 87,576.50
+
+***END OF STATEMENT***

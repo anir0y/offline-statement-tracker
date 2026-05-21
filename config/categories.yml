@@ -1,0 +1,30 @@
+rules:
+  - category: Food & Dining
+    keywords: [zomato, swiggy, dominos, pizza, starbucks, cafe, restaurant, eatfit, faasos]
+  - category: Transport
+    keywords: [uber, ola, rapido, irctc, indian oil, hp petrol, bpcl, iocl, fastag, metro]
+  - category: Groceries
+    keywords: [bigbasket, blinkit, dunzo, zepto, dmart, more retail, reliance fresh, instamart]
+  - category: Utilities
+    keywords: [airtel, jio, vi postpaid, vodafone, electricity, water board, bescom, msedcl, tneb, bsnl]
+  - category: Shopping
+    keywords: [amazon, flipkart, myntra, ajio, nykaa, croma, tata cliq]
+  - category: Entertainment
+    keywords: [netflix, spotify, hotstar, prime video, bookmyshow, pvr, inox, youtube]
+  - category: Health & Pharmacy
+    keywords: [apollo, pharmeasy, 1mg, netmeds, medlife, practo, hospital, clinic]
+  - category: Insurance
+    keywords: [lic, hdfc ergo, icici lombard, max bupa, star health, niva bupa, policybazaar]
+  - category: Investments
+    keywords: [zerodha, groww, upstox, kuvera, coin, mf utility, smallcase, cdsl, nsdl]
+  - category: Salary
+    keywords: [salary, payroll, sal cr, sal credit]
+    sign: credit
+  - category: Rent
+    keywords: [rent, nobroker, rental]
+  - category: Transfers
+    keywords: [neft-, imps-, rtgs-, upi-]
+  - category: ATM
+    keywords: [atm wdl, atm-cash, atw/]
+  - category: Fees & Charges
+    keywords: [fee, charge, gst, sms charge, finance charge]
