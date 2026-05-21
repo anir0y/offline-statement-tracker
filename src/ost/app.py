@@ -181,11 +181,18 @@ def _sidebar(ctx: AppContext, stats: dict) -> str:
         st.markdown('<div class="ost-nav-label">Navigation</div>', unsafe_allow_html=True)
 
         labels = [f"{icon}  {name}" for icon, name in NAV_ITEMS]
-        # Inject txn badge into Transactions label
         labels[1] = f"📋  Transactions   ({stats['active']})"
+        names = [name for _, name in NAV_ITEMS]
+
+        # Deep-link: ?page=Dashboard / Transactions / Chat / etc.
+        qp_page = st.query_params.get("page")
+        default_idx = 0
+        if qp_page and qp_page in names:
+            default_idx = names.index(qp_page)
+
         choice = st.radio(
             "nav", labels,
-            index=0, label_visibility="collapsed", key="ost_nav"
+            index=default_idx, label_visibility="collapsed", key="ost_nav"
         )
         page = NAV_ITEMS[labels.index(choice)][1]
 
